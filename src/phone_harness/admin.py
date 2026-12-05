@@ -23,11 +23,16 @@ _failures = []
 def run_doctor(platform=None):
     from . import config
     platform = (platform or config.get("platform")).lower()
+    if platform not in ("ios", "android", "ohos"):
+        print(f"platform must be ios, android or ohos (got {platform!r})")
+        return 2
     print(f"phone-harness doctor — {platform}"
           f"{'' if platform == config.get('platform') else '  (default is ' + config.get('platform') + ')'}\n")
     _failures.clear()
     if platform == "android":
         _doctor_android()
+    elif platform == "ohos":
+        _doctor_ohos()
     else:
         _doctor_ios()
     ok = not _failures
@@ -175,3 +180,42 @@ def _doctor_android():
     reg = config.devices_of("android")
     _check(f"remembered phones: {', '.join(reg['phones']) or 'none'}; primary: "
            f"{reg['primary'] or 'none'}", True)
+
+
+# --- HarmonyOS: hdc -> a device -> layout tree -------------------------------
+
+def _doctor_ohos():
+    from . import ohos
+    phone = ohos.Ohos()
+    try:
+        path = phone._hdc_binary()
+    except RuntimeError as e:
+        _check("hdc found", False, str(e))
+        return
+    _check(f"hdc found ({path})", True)
+
+    state = phone.send("session.state")
+    hints = {
+        "no-device": "start an emulator, or turn on Developer options > USB "
+                     "debugging and connect the phone",
+        "offline": "reconnect the cable, or restart the emulator",
+        "no-hdc": "hdc did not answer — check PHONE_HARNESS_HDC",
+    }
+    _check(f"a HarmonyOS device is reachable and ready (state: {state})",
+           state == "ready", hints.get(state, ""))
+    if state != "ready":
+        return
+
+    try:
+        b = phone.send("screen.bounds")
+    except RuntimeError as e:
+        _check("screen size readable", False, str(e)[:120])
+        return
+    label = (f"talking to {b['id']}, screen {b['w']}x{b['h']}"
+             if b else "talking to the device")
+    _check(label, bool(b))
+    try:
+        n = len(phone.send("tree"))
+        _check(f"uitest layout tree readable ({n} nodes)", n > 0)
+    except RuntimeError as e:
+        _check("uitest layout tree readable", False, str(e)[:160], fatal=False)

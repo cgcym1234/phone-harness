@@ -186,4 +186,6 @@ def connect(platform=None, **kw):
         return importlib.import_module(".ios", __package__).IPhone(**kw)
     if platform == "android":
         return importlib.import_module(".android", __package__).Android(**kw)
+    if platform in ("ohos", "harmony", "harmonyos"):
+        return importlib.import_module(".ohos", __package__).Ohos(**kw)
     raise ValueError(f"unknown platform {platform!r}")

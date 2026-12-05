@@ -91,12 +91,16 @@ DEFAULTS = {
         "restore_clipboard": False,   # put the old clipboard back after a paste
         "paste_settle": 2.0,          # ...after this many seconds, if so
     },
+    "ohos": {
+        "hdc": "hdc",          # the binary; a path if it is not on PATH
+    },
 }
 
 # Settings that historically had their own environment variable.
 _ENV_ALIASES = {
     "platform": ["PHONE_HARNESS_PLATFORM"],
     "android.adb": ["PHONE_HARNESS_ADB"],
+    "ohos.hdc": ["PHONE_HARNESS_HDC"],
 }
 
 
@@ -370,7 +374,7 @@ def _config_parser():
                          description="Print one setting as JSON.")
     get.add_argument("key", metavar="KEY", help="setting name")
     setp = sub.add_parser("set", help="set one setting",
-                          description="Set one setting. platform must be ios or android.")
+                          description="Set one setting. platform must be ios, android or ohos.")
     setp.add_argument("key", metavar="KEY", help="setting name")
     setp.add_argument("value", metavar="VALUE", help="new value")
     unset = sub.add_parser("unset", help="remove one setting",
@@ -397,8 +401,8 @@ def cli(args):
         print(json.dumps(value) if source != "unset" else f"{ns.key}: unset")
         return 0 if source != "unset" else 1
     if ns.cmd == "set":
-        if ns.key == "platform" and ns.value not in ("ios", "android"):
-            print("platform must be ios or android"); return 2
+        if ns.key == "platform" and ns.value not in ("ios", "android", "ohos"):
+            print("platform must be ios, android or ohos"); return 2
         v = set(ns.key, ns.value)
         print(f"{ns.key} = {json.dumps(v)}")
         return 0

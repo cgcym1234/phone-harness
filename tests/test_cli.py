@@ -377,7 +377,7 @@ class TopLevel(unittest.TestCase):
     def test_every_top_level_command_has_help(self):
         cases = (
             (["doctor", "--help"], "ios|android"),
-            (["doctor", "-h"], "ios or android"),
+            (["doctor", "-h"], "ios, android or ohos"),
             (["skill", "--help"], "phone-harness skill"),
             (["skill", "-h"], "show this help message"),
             (["config", "--help"], "config get"),
@@ -452,7 +452,7 @@ class TopLevel(unittest.TestCase):
         env = {"PHONE_HARNESS_HOME": str(home)}
         bad = _run("config", "set", "platform", "nope", env=env)
         self.assertEqual(bad.returncode, 2)
-        self.assertIn("platform must be ios or android", bad.stdout)
+        self.assertIn("platform must be ios, android or ohos", bad.stdout)
         good = _run("config", "set", "platform", "android", env=env)
         self.assertEqual(good.returncode, 0, good.stderr)
         self.assertIn('platform = "android"', good.stdout)
