@@ -188,4 +188,8 @@ def connect(platform=None, **kw):
         return importlib.import_module(".android", __package__).Android(**kw)
     if platform in ("ohos", "harmony", "harmonyos"):
         return importlib.import_module(".ohos", __package__).Ohos(**kw)
+    if platform in ("iossim", "ios-sim", "simulator"):
+        if sys.platform != "darwin":
+            raise RuntimeError("iOS Simulator control needs macOS (Xcode and Appium)")
+        return importlib.import_module(".iossim", __package__).IOSSim(**kw)
     raise ValueError(f"unknown platform {platform!r}")

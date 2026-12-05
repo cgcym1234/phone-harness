@@ -94,6 +94,12 @@ DEFAULTS = {
     "ohos": {
         "hdc": "hdc",          # the binary; a path if it is not on PATH
     },
+    "iossim": {
+        "appium": "",          # the binary; auto-detected when empty
+        "appium_url": "http://127.0.0.1:4723",
+        "udid": "",            # booted simulator; empty = the first one
+        "bundle": "",          # session anchor; empty = the running app
+    },
 }
 
 # Settings that historically had their own environment variable.
@@ -101,6 +107,10 @@ _ENV_ALIASES = {
     "platform": ["PHONE_HARNESS_PLATFORM"],
     "android.adb": ["PHONE_HARNESS_ADB"],
     "ohos.hdc": ["PHONE_HARNESS_HDC"],
+    "iossim.appium": ["PHONE_HARNESS_APPIUM"],
+    "iossim.appium_url": ["PHONE_HARNESS_APPIUM_URL"],
+    "iossim.udid": ["PHONE_HARNESS_UDID"],
+    "iossim.bundle": ["PHONE_HARNESS_BUNDLE"],
 }
 
 
@@ -374,7 +384,7 @@ def _config_parser():
                          description="Print one setting as JSON.")
     get.add_argument("key", metavar="KEY", help="setting name")
     setp = sub.add_parser("set", help="set one setting",
-                          description="Set one setting. platform must be ios, android or ohos.")
+                          description="Set one setting. platform must be ios, android, ohos or iossim.")
     setp.add_argument("key", metavar="KEY", help="setting name")
     setp.add_argument("value", metavar="VALUE", help="new value")
     unset = sub.add_parser("unset", help="remove one setting",
@@ -401,8 +411,8 @@ def cli(args):
         print(json.dumps(value) if source != "unset" else f"{ns.key}: unset")
         return 0 if source != "unset" else 1
     if ns.cmd == "set":
-        if ns.key == "platform" and ns.value not in ("ios", "android", "ohos"):
-            print("platform must be ios, android or ohos"); return 2
+        if ns.key == "platform" and ns.value not in ("ios", "android", "ohos", "iossim"):
+            print("platform must be ios, android, ohos or iossim"); return 2
         v = set(ns.key, ns.value)
         print(f"{ns.key} = {json.dumps(v)}")
         return 0

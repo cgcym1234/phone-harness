@@ -19,8 +19,8 @@ USAGE = """Usage:
 Commands:
   phone-harness --session SID <<'PY'   pin one cloud phone for this process
   phone-harness --version, -V           print phone-harness <version>
-  phone-harness --doctor [ios|android|ohos]   diagnose the phone the helpers would drive
-  phone-harness doctor [ios|android|ohos]     same diagnosis as --doctor
+  phone-harness --doctor [ios|android|ohos|iossim]   diagnose the phone the helpers would drive
+  phone-harness doctor [ios|android|ohos|iossim]     same diagnosis as --doctor
   phone-harness skill       print the phone-harness skill text
   phone-harness android ... pair/connect/choose an Android phone
   phone-harness cloud ...   start a catalog phone: `cloud login`, `cloud ls`, `cloud start [PHONE]`
@@ -359,8 +359,8 @@ def _build_parser():
         help="diagnose the phone the helpers would drive",
         description="Diagnose the phone the helpers would drive.",
     )
-    doctor.add_argument("platform", nargs="?", metavar="ios|android|ohos",
-                        help="ios, android or ohos (default: the configured platform)")
+    doctor.add_argument("platform", nargs="?", metavar="ios|android|ohos|iossim",
+                        help="ios, android, ohos or iossim (default: the configured platform)")
     doctor.add_argument("extra", nargs=argparse.REMAINDER, help=argparse.SUPPRESS)
 
     skill = sub.add_parser(

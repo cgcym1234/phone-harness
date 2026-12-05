@@ -23,8 +23,8 @@ _failures = []
 def run_doctor(platform=None):
     from . import config
     platform = (platform or config.get("platform")).lower()
-    if platform not in ("ios", "android", "ohos"):
-        print(f"platform must be ios, android or ohos (got {platform!r})")
+    if platform not in ("ios", "android", "ohos", "iossim"):
+        print(f"platform must be ios, android, ohos or iossim (got {platform!r})")
         return 2
     print(f"phone-harness doctor — {platform}"
           f"{'' if platform == config.get('platform') else '  (default is ' + config.get('platform') + ')'}\n")
@@ -33,6 +33,8 @@ def run_doctor(platform=None):
         _doctor_android()
     elif platform == "ohos":
         _doctor_ohos()
+    elif platform == "iossim":
+        _doctor_iossim()
     else:
         _doctor_ios()
     ok = not _failures
@@ -219,3 +221,37 @@ def _doctor_ohos():
         _check(f"uitest layout tree readable ({n} nodes)", n > 0)
     except RuntimeError as e:
         _check("uitest layout tree readable", False, str(e)[:160], fatal=False)
+
+
+def _doctor_iossim():
+    from . import iossim
+    sim = iossim.IOSSim()
+    try:
+        binary = sim._appium_binary()
+    except RuntimeError as e:
+        _check("Appium found", False, str(e))
+        return
+    _check(f"Appium found ({binary})", True)
+
+    state = sim.send("session.state")
+    hints = {
+        "no-device": "open Simulator.app, or boot one with `xcrun simctl boot <udid>`",
+        "no-appium": "Appium is not running; it will be started on demand",
+        "no-xcode": "install Xcode and run `xcode-select --install`",
+    }
+    _check(f"a booted simulator is ready (state: {state})",
+           state in ("ready", "no-appium"), hints.get(state, ""))
+    if state not in ("ready", "no-appium"):
+        return
+
+    try:
+        b = sim.send("screen.require")
+    except RuntimeError as e:
+        _check("Appium session and screenshot work", False, str(e)[:200])
+        return
+    _check(f"talking to {b['id']}, screen {b['w']}x{b['h']}", bool(b))
+    try:
+        n = len(sim.send("tree"))
+        _check(f"accessibility tree readable ({n} nodes)", n > 0)
+    except RuntimeError as e:
+        _check("accessibility tree readable", False, str(e)[:160], fatal=False)
