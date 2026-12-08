@@ -22,6 +22,7 @@ Commands:
   phone-harness --doctor [ios|android|ohos|iossim]   diagnose the phone the helpers would drive
   phone-harness doctor [ios|android|ohos|iossim]     same diagnosis as --doctor
   phone-harness skill       print the phone-harness skill text
+  phone-harness mcp [--platform ohos]   expose the device as MCP tools (stdio)
   phone-harness android ... pair/connect/choose an Android phone
   phone-harness cloud ...   start a catalog phone: `cloud login`, `cloud ls`, `cloud start [PHONE]`
   phone-harness config ...  settings: `config set platform android`
@@ -180,7 +181,7 @@ def _telemetry_command(args):
         return "version"
     if first in {"--doctor", "doctor"}:
         return "doctor"
-    if first in {"android", "cloud", "config", "skill", "update"}:
+    if first in {"android", "cloud", "config", "skill", "update", "mcp"}:
         return first
     return "usage"
 
@@ -327,7 +328,7 @@ def _take_session(args):
 # These three parse their own argv, including --help. A leading --help is
 # the top-level parser, so only a bare command name takes this path.
 # --version is handled before this, in any position.
-_OWNED = {"android", "cloud", "config"}
+_OWNED = {"android", "cloud", "config", "mcp"}
 
 
 def _version_text():
@@ -351,7 +352,7 @@ def _build_parser():
                         help=argparse.SUPPRESS)
     sub = parser.add_subparsers(
         dest="command", required=False,
-        metavar="{doctor,skill,config,update,cloud,android}",
+        metavar="{doctor,skill,config,update,cloud,android,mcp}",
     )
 
     doctor = sub.add_parser(
@@ -407,6 +408,8 @@ def _dispatch_owned(name, rest):
         from .android import cli
     elif name == "cloud":
         from .cloud import cli
+    elif name == "mcp":
+        from .mcp_server import cli
     else:
         from .config import cli
     sys.exit(cli(rest))
